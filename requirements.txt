@@ -1,0 +1,9 @@
+# Core offline map pipeline dependencies (Python 3.9+)
+numpy>=1.24
+pillow>=10.0
+scipy>=1.10
+opencv-python>=4.8
+
+# Optional extras (NOT required — built-in zero-extra paths exist for all):
+#   scikit-image>=0.22   # enables exact TV-L1 optical flow in dem_warp.py (--method tvl1); default uses cv2.DISOpticalFlow
+#   pyshp>=2.3           # enables reading raw Natural Earth .shp files directly; GeoJSON works with zero extras

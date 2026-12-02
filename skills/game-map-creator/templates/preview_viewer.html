@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Game Map Creator — Interactive Pyramid Inspector</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c1814; color: #efe5cf; font-family: system-ui, -apple-system, sans-serif; }
+  #bar { position: fixed; top: 10px; left: 10px; right: 10px; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+         background: rgba(28, 23, 18, 0.88); border: 1px solid #6b583e; border-radius: 6px; padding: 6px 10px; font-size: 13px; }
+  #bar label { display: inline-flex; align-items: center; gap: 4px; cursor: pointer; }
+  #bar button { background: #3b2f21; color: #f5ebd6; border: 1px solid #7d6647; border-radius: 4px; padding: 3px 8px; cursor: pointer; }
+  #bar button:hover { background: #4f3f2d; }
+  #stats { margin-left: auto; font-family: ui-monospace, monospace; font-size: 12px; color: #d8c39a; }
+  #cv { display: block; width: 100vw; height: 100vh; cursor: grab; }
+  #cv:active { cursor: grabbing; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <strong>Map Pyramid Inspector</strong>
+  <label><input type="checkbox" id="chkFade" checked /> LOD Cross-Fade</label>
+  <label><input type="checkbox" id="chkHex" /> Hex Grid</label>
+  <label><input type="checkbox" id="chkCities" checked /> City Patches</label>
+  <label><input type="checkbox" id="chkBoxes" /> Patch Boxes</label>
+  <label><input type="checkbox" id="chkGrid" /> Tile Grid</label>
+  <button id="btnFit">Fit</button>
+  <button id="btnZ0">z0</button>
+  <button id="btnZ1">z1</button>
+  <button id="btnZ2">z2</button>
+  <button id="btnZ3">z3</button>
+  <span id="stats">loading...</span>
+</div>
+<canvas id="cv"></canvas>
+<script>
+const qs = new URLSearchParams(location.search);
+const pyrUrl = (qs.get('pyramid') || 'pyramid').replace(/\/+$/, '');
+const hexUrl = qs.get('hexmap') || '';
+const citiesUrl = (qs.get('cities') || '').replace(/\/+$/, '');
+const levelBase = {};
+for (const z of [0, 1, 2, 3]) {
+  const c = qs.get('cand_z' + z);
+  if (c) levelBase[z] = c.replace(/\/+$/, '');
+}
+
+const cv = document.getElementById('cv');
+const ctx = cv.getContext('2d');
+const stats = document.getElementById('stats');
+const chkFade = document.getElementById('chkFade');
+const chkHex = document.getElementById('chkHex');
+const chkCities = document.getElementById('chkCities');
+const chkBoxes = document.getElementById('chkBoxes');
+const chkGrid = document.getElementById('chkGrid');
+
+let meta = null, levels = [], canvasW = 1, canvasH = 1, tileSize = 1024;
+let hexMap = null, citiesMeta = null;
+const tileCache = new Map(), cityCache = new Map();
+let camX = 0, camY = 0, zoom = 0.25, dragging = false, lx = 0, ly = 0;
+
+function smoothstep(a, b, x) { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr);
+  draw();
+}
+function fit() {
+  zoom = Math.min((innerWidth - 40) / canvasW, (innerHeight - 80) / canvasH);
+  camX = canvasW * 0.5; camY = canvasH * 0.5;
+  draw();
+}
+function hexCenter(hid) {
+  const p = hexMap.projection, [c, r] = hid.split(',').map(Number), S = p.hex_size_px, sq3 = Math.sqrt(3);
+  return [p.origin_px[0] + S * (1.5 * c + 1), p.origin_px[1] + S * sq3 * (r + 0.5 * (c & 1) + 0.5)];
+}
+function getTile(lv, c, r) {
+  const id = `${c}_${r}`;
+  if (lv.sparse && !lv.tileSet.has(id)) return null;
+  const k = `${lv.z}/${id}`;
+  let rec = tileCache.get(k);
+  if (!rec) {
+    const img = new Image(); rec = { img, ok: false };
+    img.onload = () => { rec.ok = true; draw(); };
+    img.src = `${levelBase[lv.z] || pyrUrl}/${lv.z}/${id}.webp`;
+    tileCache.set(k, rec);
+  }
+  return rec.ok ? rec.img : null;
+}
+function getCity(file) {
+  let rec = cityCache.get(file);
+  if (!rec) {
+    const img = new Image(); rec = { img, ok: false };
+    img.onload = () => { rec.ok = true; draw(); };
+    img.src = `${citiesUrl}/${file}`;
+    cityCache.set(file, rec);
+  }
+  return rec.ok ? rec.img : null;
+}
+function drawLevel(lv, x0, y0, x1, y1, alpha) {
+  const sc = lv.width / canvasW, T = tileSize;
+  const c0 = Math.max(0, Math.floor(x0 * sc / T)), r0 = Math.max(0, Math.floor(y0 * sc / T));
+  const c1 = Math.min(lv.cols - 1, Math.floor((x1 * sc - 1) / T)), r1 = Math.min(lv.rows - 1, Math.floor((y1 * sc - 1) / T));
+  ctx.save(); ctx.globalAlpha *= alpha;
+  for (let r = r0; r <= r1; r++) for (let c = c0; c <= c1; c++) {
+    const im = getTile(lv, c, r);
+    const wx = c * T / sc, wy = r * T / sc;
+    if (im) ctx.drawImage(im, wx, wy, im.naturalWidth / sc, im.naturalHeight / sc);
+    if (chkGrid.checked && alpha > 0.5) {
+      ctx.strokeStyle = lv.sparse ? 'rgba(0,220,255,0.45)' : 'rgba(255,220,0,0.35)';
+      ctx.lineWidth = 1 / zoom;
+      ctx.strokeRect(wx, wy, T / sc, T / sc);
+    }
+  }
+  ctx.restore();
+}
+function draw() {
+  if (!meta) return;
+  const dpr = window.devicePixelRatio || 1;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = '#1c1814'; ctx.fillRect(0, 0, cv.width, cv.height);
+  const wCss = innerWidth, hCss = innerHeight;
+  ctx.setTransform(zoom * dpr, 0, 0, zoom * dpr, (wCss * 0.5 - camX * zoom) * dpr, (hCss * 0.5 - camY * zoom) * dpr);
+  const x0 = Math.max(0, camX - wCss * 0.5 / zoom), y0 = Math.max(0, camY - hCss * 0.5 / zoom);
+  const x1 = Math.min(canvasW, camX + wCss * 0.5 / zoom), y1 = Math.min(canvasH, camY + hCss * 0.5 / zoom);
+
+  const devPerPx = zoom * dpr;
+  let idx = levels.length - 1;
+  for (let i = 0; i < levels.length; i++) {
+    if (devPerPx / (levels[i].width / canvasW) <= 1.0) { idx = i; break; }
+  }
+  const primary = levels[idx];
+  const next = (chkFade.checked && idx < levels.length - 1) ? levels[idx + 1] : null;
+  const ratio = devPerPx / (primary.width / canvasW);
+  const na = (next && ratio > 0.7) ? smoothstep(0.7, 1.0, ratio) : 0;
+
+  if (levels[0].z < primary.z) drawLevel(levels[0], x0, y0, x1, y1, 1);
+  if (primary.sparse) {
+    const fb = [...levels].reverse().find(l => !l.sparse && l.z < primary.z);
+    if (fb) drawLevel(fb, x0, y0, x1, y1, 1);
+  }
+  drawLevel(primary, x0, y0, x1, y1, 1);
+  if (next && na > 0.01) drawLevel(next, x0, y0, x1, y1, na);
+
+  if (chkCities.checked && citiesMeta && hexMap) {
+    const lvSites = (citiesMeta.levels[String(primary.z)] || citiesMeta.levels['2'] || {}).sites || {};
+    for (const [sid, st] of Object.entries(lvSites)) {
+      const [hx, hy] = hexCenter(st.hex);
+      const im = getCity(st.file);
+      if (im) ctx.drawImage(im, hx + st.dx, hy + st.dy, st.w, st.h);
+      if (chkBoxes.checked) {
+        ctx.strokeStyle = '#ff00ff'; ctx.lineWidth = 1.5 / zoom;
+        ctx.strokeRect(hx + st.dx, hy + st.dy, st.w, st.h);
+      }
+    }
+  }
+  if (chkHex.checked && hexMap) {
+    const S = hexMap.projection.hex_size_px;
+    ctx.strokeStyle = 'rgba(70,50,30,0.32)'; ctx.lineWidth = 1 / zoom;
+    for (const h of hexMap.hexes) {
+      const [cx, cy] = hexCenter(h.id);
+      if (cx + S < x0 || cx - S > x1 || cy + S < y0 || cy - S > y1) continue;
+      ctx.beginPath();
+      for (let i = 0; i < 6; i++) {
+        const a = Math.PI / 3 * i, px = cx + S * Math.cos(a), py = cy + S * Math.sin(a);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.stroke();
+    }
+  }
+  stats.textContent = `z${primary.z}${na > 0.01 ? `+z${next.z}(${(na*100).toFixed(0)}%)` : ''} | zoom=${zoom.toFixed(3)} dpr=${dpr} | ${canvasW}x${canvasH}`;
+}
+
+cv.addEventListener('pointerdown', e => { dragging = true; lx = e.clientX; ly = e.clientY; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!dragging) return; camX -= (e.clientX - lx) / zoom; camY -= (e.clientY - ly) / zoom; lx = e.clientX; ly = e.clientY; draw(); });
+cv.addEventListener('pointerup', () => dragging = false);
+cv.addEventListener('wheel', e => {
+  e.preventDefault();
+  const f = e.deltaY < 0 ? 1 / 0.87 : 0.87;
+  const wx = camX + (e.clientX - innerWidth * 0.5) / zoom;
+  const wy = camY + (e.clientY - innerHeight * 0.5) / zoom;
+  zoom = Math.max(0.03, Math.min(8, zoom * f));
+  camX = wx - (e.clientX - innerWidth * 0.5) / zoom;
+  camY = wy - (e.clientY - innerHeight * 0.5) / zoom;
+  draw();
+}, { passive: false });
+[chkFade, chkHex, chkCities, chkBoxes, chkGrid].forEach(el => el.addEventListener('change', draw));
+document.getElementById('btnFit').onclick = fit;
+for (const [id, zScale] of [['btnZ0', 0.22], ['btnZ1', 0.45], ['btnZ2', 0.90], ['btnZ3', 1.85]]) {
+  document.getElementById(id).onclick = () => { zoom = zScale / (window.devicePixelRatio || 1); draw(); };
+}
+window.addEventListener('resize', resize);
+
+(async () => {
+  meta = await (await fetch(`${pyrUrl}/pyramid.json`)).json();
+  tileSize = meta.tile || 1024;
+  const dense = (meta.levels || []).map(l => ({ ...l, sparse: false }));
+  const sparse = (meta.sparse_levels || []).map(l => ({ ...l, sparse: true, tileSet: new Set(l.tiles || []) }));
+  levels = dense.concat(sparse).sort((a, b) => a.z - b.z);
+  const near = dense[dense.length - 1];
+  canvasW = near.width; canvasH = near.height;
+  if (hexUrl) try { hexMap = await (await fetch(hexUrl)).json(); } catch {}
+  if (citiesUrl) try { citiesMeta = await (await fetch(`${citiesUrl}/cities.json`)).json(); } catch {}
+  resize(); fit();
+})();
+</script>
+</body>
+</html>

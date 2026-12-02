@@ -1,0 +1,35 @@
+{
+  "_doc": "Low-frequency regional hue & lake grading spec for `gmc_map.py stitch grade` (Phase B / M / J pattern). Preserves 100% of high-frequency brushwork.",
+  "fixes": [
+    {
+      "name": "de_orange_desert_basin",
+      "kind": "hue",
+      "box": [2200, 1800, 6200, 3600],
+      "feather": 240,
+      "hue": [24, 42],
+      "sat": [0.28, 0.55],
+      "flat_only": true,
+      "target_rgb": [205, 182, 140],
+      "lum_keep": 0.45,
+      "strength": 0.85
+    },
+    {
+      "name": "cool_neon_steppe_drift",
+      "kind": "hue",
+      "box": [2800, 400, 5600, 1500],
+      "feather": 180,
+      "hue": [75, 130],
+      "sat": [0.32, 0.65],
+      "flat_only": false,
+      "strength": 0.70
+    },
+    {
+      "name": "unify_alpine_lake_mineral_blue",
+      "kind": "lake",
+      "box": [1800, 900, 3400, 1900],
+      "feather": 120,
+      "target_rgb": [116, 156, 180],
+      "strength": 0.80
+    }
+  ]
+}

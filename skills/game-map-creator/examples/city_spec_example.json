@@ -1,0 +1,43 @@
+{
+  "_doc": "Phase V (D-085) in-place settled city repaint spec for `gmc_map.py city context|compose|publish`. Window crops clean patch-free z3 (or z2) basemap; ground color-lock stops strictly at outer wall foot.",
+  "window_z2": 512,
+  "style_prompt": "The image is a crop of a hand-painted antique map: fine tapered ink linework with light matte mineral washes, high oblique 3/4 bird's-eye angle. Paint ONE small settlement at the exact center: {desc} Match the exact brush hand and muted palette of the surrounding terrain (no uniform vector lines). Built-up core spans ~25% of image width; entire settlement including trees/plots MUST fit inside the central {fw}% width x {fh}% height. Sit directly on the existing ground: NO base plate, NO pale halo/glow ring, NO dark smudge, NO drop-shadow box. {terrain} Everything outside the central area — rivers, lakes, mountains, dunes, trees, colors, paper grain — must stay pixel-for-pixel unchanged. No text, labels, flags, banners, or borders.",
+  "cities": {
+    "han_garrison_example": {
+      "hex": "48,15",
+      "site_offset": [0, 0],
+      "ellipse_z2": [140, 108],
+      "desc": "a small 119 BCE Western Han rammed-earth frontier commandery town (square ochre-clay crenellated wall, twin wooden corner watchtowers, one low tile-roofed drum gate, courtyard barracks, NO Ming-Qing upturned eaves or pagodas)",
+      "terrain": "Rammed-earth foot merges directly into the warm ochre loess soil beside the stream, with 2-3 sparse dusty willow shrubs tucked by the south gate.",
+      "shrink": 1.0,
+      "move_z2": [0, 0]
+    },
+    "oasis_citadel_example": {
+      "hex": "28,17",
+      "site_offset": [6, -4],
+      "ellipse_z2": [132, 100],
+      "desc": "a small pre-Buddhist 2nd-century BCE Tarim oasis mudbrick town (low rounded sun-dried adobe enclosure, flat-roofed courtyard houses, one central mudbrick citadel keep, narrow poplar windbreak along irrigation ditch; NO stupas, NO domes, NO minarets)",
+      "terrain": "Keep the existing oasis canal flowing unbroken past the western wall; blend adobe bases directly into dusty tan earth.",
+      "shrink": 0.96,
+      "move_z2": [0, 0]
+    },
+    "medieval_keep_example": {
+      "hex": "14,8",
+      "site_offset": [0, 0],
+      "ellipse_z2": [136, 104],
+      "desc": "a compact 13th-century European stone motte-and-bailey walled town (square limestone keep, low timber-framed steep-gabled slate/thatch roofs, one small arched gatehouse, tiny plowed strips outside the ditch)",
+      "terrain": "Sit flush on the green river-bend meadow without repainting or widening the existing river.",
+      "shrink": 1.0,
+      "move_z2": [0, 0]
+    },
+    "harbor_town_example": {
+      "hex": "26,12",
+      "site_offset": [-4, 2],
+      "ellipse_z2": [144, 108],
+      "desc": "a compact antique Mediterranean coastal port (terraced terracotta-roofed stone houses hugging the dry shoreline, two short masonry quays, tiny wooden beacon tower)",
+      "terrain": "Buildings remain strictly on land; preserve existing coastal shoreline contour and mineral-blue water tint verbatim.",
+      "shrink": 1.0,
+      "move_z2": [0, 0]
+    }
+  }
+}

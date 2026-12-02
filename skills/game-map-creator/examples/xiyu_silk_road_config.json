@@ -1,0 +1,89 @@
+{
+  "_doc": "Reference configuration distilled from Xiyu Strategy (119 BCE Western Han / Silk Road). Exact production extent after Phase D west extension: 9682x4381 (z2), 72x28 flat-top odd-q hexes (0.389 km/px).",
+  "project_name": "Xiyu Strategy — 119 BCE Western Regions (Reference)",
+  "art_style": "119 BCE Western Han blue-green & ochre baimiao gongbi mineral wash on aged warm silk",
+  "palette_7_2_1": {
+    "base_70_pct": ["#DCD0B4", "#CDBB96", "#C8B388"],
+    "accent_20_pct": ["#8AA184", "#6B868C", "#B08A60"],
+    "hero_10_pct": ["#B03E2E", "#4A6E8A", "#9E9B74"]
+  },
+  "canvas_width": 9682,
+  "extent": {
+    "lon": [65.9974, 108.95],
+    "lat": [34.2, 48.6],
+    "lat0": 42.0
+  },
+  "hex_grid": {
+    "cols": 72,
+    "rows": 28
+  },
+  "guide_smooth_px": 14.0,
+  "lowland_tint_max_m": 1650.0,
+  "ecoregion_blend_deg": 2.2,
+  "river_guide_rgb": [76, 122, 158],
+  "lake_guide_rgb": [118, 162, 190],
+  "elevation_bands": [
+    {"max_m": 0,     "rgb": [126, 166, 184], "label": "depression_water"},
+    {"max_m": 750,   "rgb": [210, 198, 162], "label": "basin_oasis"},
+    {"max_m": 1550,  "rgb": [205, 182, 140], "label": "desert_steppe"},
+    {"max_m": 2800,  "rgb": [166, 138, 108], "label": "foothill"},
+    {"max_m": 4100,  "rgb": [128, 114, 98],  "label": "alpine_ridge"},
+    {"max_m": 99999, "rgb": [196, 196, 200], "label": "snow_peak"}
+  ],
+  "ecoregions": [
+    {
+      "id": "tarim_gobi",
+      "name": "Tarim Basin & Hexi Gobi",
+      "guide_rgb": [205, 182, 140],
+      "seeds": [[83.0, 39.2], [90.5, 40.5], [96.5, 40.3]],
+      "concept_ref": "concepts/tarim_mineral.png"
+    },
+    {
+      "id": "tianshan_junggar",
+      "name": "Tianshan & Junggar Steppe",
+      "guide_rgb": [174, 186, 142],
+      "seeds": [[85.0, 45.2], [81.5, 43.8], [91.0, 44.5]],
+      "concept_ref": "concepts/junggar_steppe.png"
+    },
+    {
+      "id": "pamir_ferghana",
+      "name": "Pamir Congling & Ferghana",
+      "guide_rgb": [160, 156, 144],
+      "seeds": [[72.5, 38.8], [71.0, 40.6], [68.5, 41.2]],
+      "concept_ref": "concepts/pamir_alpine.png"
+    },
+    {
+      "id": "guanzhong_loess",
+      "name": "Hexi East & Guanzhong Plain",
+      "guide_rgb": [178, 178, 132],
+      "seeds": [[102.5, 38.0], [108.9, 34.3]],
+      "concept_ref": "concepts/guanzhong_silk.png"
+    }
+  ],
+  "rivers": [],
+  "lakes": [],
+  "sites": {
+    "chang_an":  {"name": "Chang'an",  "lon": 108.85, "lat": 34.36, "kind": "capital"},
+    "dun_huang": {"name": "Dunhuang",  "lon": 94.66,  "lat": 40.14, "kind": "city"},
+    "lou_lan":   {"name": "Loulan",    "lon": 89.91,  "lat": 40.53, "kind": "city"},
+    "qiu_ci":    {"name": "Kucha",     "lon": 82.96,  "lat": 41.72, "kind": "city"},
+    "yu_tian":   {"name": "Khotan",    "lon": 79.92,  "lat": 37.11, "kind": "city"},
+    "shu_le":    {"name": "Kashgar",   "lon": 75.99,  "lat": 39.47, "kind": "city"},
+    "da_yuan":   {"name": "Ferghana",  "lon": 71.78,  "lat": 40.98, "kind": "city"}
+  },
+  "pipeline_reference_params": {
+    "z2_size": [9682, 4381],
+    "z3_size": [19364, 8762],
+    "tile_px": 1024,
+    "z3_window": [1200, 896],
+    "z3_overlap": 120,
+    "z3_feather": 52,
+    "z3_color_lock_sigma": 48,
+    "dem_warp_strain_cap": 0.36,
+    "dem_warp_limit_px": 200,
+    "lod_mid_brush_px": "4-6",
+    "lod_far_brush_px": "7-10",
+    "lod_blend_power": 8,
+    "webp_quality": {"z0": 90, "z1": 88, "z2": 88, "z3": 78}
+  }
+}
