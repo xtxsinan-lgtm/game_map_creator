@@ -1,90 +1,320 @@
 {
   "_doc": "Minimal genre-agnostic fantasy continent config for `gmc_map.py guide render`, `guide make-tiles`, and `stitch hex-grid`.",
-  "project_name": "Valoria — Shattered Marches",
   "art_style": "Hand-painted antique cartographic watercolor & fine iron-gall ink on warm linen parchment",
+  "beyond_polygons": [
+    {
+      "color": "#E6DCC8",
+      "feather_deg": 0.45,
+      "haze": 0.72,
+      "name": "Uncharted North Mist",
+      "polygon": [
+        [
+          10.0,
+          47.4
+        ],
+        [
+          34.0,
+          47.4
+        ],
+        [
+          34.0,
+          48.0
+        ],
+        [
+          10.0,
+          48.0
+        ]
+      ]
+    }
+  ],
   "canvas_width": 4096,
+  "ecoregion_blend_deg": 1.6,
+  "ecoregions": [
+    {
+      "concept_ref": "concepts/concept_sunreach.png",
+      "guide_rgb": [
+        182,
+        192,
+        144
+      ],
+      "id": "sunreach_plains",
+      "name": "Sunreach Green Plains",
+      "seeds": [
+        [
+          14.5,
+          41.0
+        ],
+        [
+          18.0,
+          42.5
+        ]
+      ]
+    },
+    {
+      "concept_ref": "concepts/concept_steppe.png",
+      "guide_rgb": [
+        210,
+        184,
+        138
+      ],
+      "id": "cinder_steppe",
+      "name": "Cinder Ochre Steppe",
+      "seeds": [
+        [
+          24.0,
+          40.0
+        ],
+        [
+          28.5,
+          39.5
+        ]
+      ]
+    },
+    {
+      "concept_ref": "concepts/concept_highlands.png",
+      "guide_rgb": [
+        174,
+        182,
+        168
+      ],
+      "id": "frostspine_north",
+      "name": "Frostspine Highlands",
+      "seeds": [
+        [
+          22.0,
+          46.2
+        ],
+        [
+          29.0,
+          45.8
+        ]
+      ]
+    }
+  ],
+  "elevation_bands": [
+    {
+      "label": "sea",
+      "max_m": 0,
+      "rgb": [
+        126,
+        166,
+        184
+      ]
+    },
+    {
+      "label": "lowland",
+      "max_m": 500,
+      "rgb": [
+        206,
+        200,
+        162
+      ]
+    },
+    {
+      "label": "upland",
+      "max_m": 1400,
+      "rgb": [
+        196,
+        180,
+        142
+      ]
+    },
+    {
+      "label": "foothill",
+      "max_m": 2600,
+      "rgb": [
+        162,
+        138,
+        108
+      ]
+    },
+    {
+      "label": "mountain",
+      "max_m": 3800,
+      "rgb": [
+        132,
+        114,
+        98
+      ]
+    },
+    {
+      "label": "alpine",
+      "max_m": 99999,
+      "rgb": [
+        196,
+        196,
+        200
+      ]
+    }
+  ],
   "extent": {
-    "lon": [10.0, 34.0],
-    "lat": [36.0, 48.0],
-    "lat0": 42.0
+    "lat": [
+      36.0,
+      48.0
+    ],
+    "lat0": 42.0,
+    "lon": [
+      10.0,
+      34.0
+    ]
   },
+  "guide_smooth_px": 8.0,
   "hex_grid": {
     "cols": 36,
     "rows": 18
   },
-  "guide_smooth_px": 8.0,
-  "lowland_tint_max_m": 1500.0,
-  "ecoregion_blend_deg": 1.6,
-  "river_guide_rgb": [78, 126, 166],
-  "lake_guide_rgb": [122, 168, 198],
-  "elevation_bands": [
-    {"max_m": 0,     "rgb": [126, 166, 184], "label": "sea"},
-    {"max_m": 500,   "rgb": [206, 200, 162], "label": "lowland"},
-    {"max_m": 1400,  "rgb": [196, 180, 142], "label": "upland"},
-    {"max_m": 2600,  "rgb": [162, 138, 108], "label": "foothill"},
-    {"max_m": 3800,  "rgb": [132, 114, 98],  "label": "mountain"},
-    {"max_m": 99999, "rgb": [196, 196, 200], "label": "alpine"}
-  ],
-  "ecoregions": [
-    {
-      "id": "sunreach_plains",
-      "name": "Sunreach Green Plains",
-      "guide_rgb": [182, 192, 144],
-      "seeds": [[14.5, 41.0], [18.0, 42.5]],
-      "concept_ref": "concepts/concept_sunreach.png"
-    },
-    {
-      "id": "cinder_steppe",
-      "name": "Cinder Ochre Steppe",
-      "guide_rgb": [210, 184, 138],
-      "seeds": [[24.0, 40.0], [28.5, 39.5]],
-      "concept_ref": "concepts/concept_steppe.png"
-    },
-    {
-      "id": "frostspine_north",
-      "name": "Frostspine Highlands",
-      "guide_rgb": [174, 182, 168],
-      "seeds": [[22.0, 46.2], [29.0, 45.8]],
-      "concept_ref": "concepts/concept_highlands.png"
-    }
-  ],
-  "rivers": [
-    {
-      "name": "Silverrun River",
-      "pts": [[13.2, 46.2], [15.0, 44.0], [16.5, 41.8], [17.4, 39.2], [18.0, 36.8]]
-    },
-    {
-      "name": "Amberflow",
-      "pts": [[29.8, 45.2], [26.8, 43.2], [24.2, 41.0], [21.5, 39.6], [17.4, 39.2]]
-    }
+  "labels": {
+    "basin": [
+      {
+        "lat": 40.2,
+        "lon": 26.2,
+        "name": "Cinder Basin"
+      }
+    ],
+    "range": [
+      {
+        "lat": 45.6,
+        "lon": 22.5,
+        "name": "Frostspine Range"
+      }
+    ],
+    "region": [
+      {
+        "lat": 40.8,
+        "lon": 14.8,
+        "name": "Sunreach"
+      }
+    ],
+    "river": [
+      {
+        "lat": 42.9,
+        "lon": 16.0,
+        "name": "Silverrun"
+      }
+    ]
+  },
+  "lake_guide_rgb": [
+    122,
+    168,
+    198
   ],
   "lakes": [
     {
       "name": "Mirror Mere",
-      "pts": [[23.6, 41.3], [24.5, 41.5], [24.9, 41.0], [24.4, 40.6], [23.7, 40.8]]
+      "pts": [
+        [
+          23.6,
+          41.3
+        ],
+        [
+          24.5,
+          41.5
+        ],
+        [
+          24.9,
+          41.0
+        ],
+        [
+          24.4,
+          40.6
+        ],
+        [
+          23.7,
+          40.8
+        ]
+      ]
     }
   ],
-  "beyond_polygons": [
+  "lowland_tint_max_m": 1500.0,
+  "project_name": "Valoria — Shattered Marches",
+  "river_guide_rgb": [
+    78,
+    126,
+    166
+  ],
+  "rivers": [
     {
-      "name": "Uncharted North Mist",
-      "polygon": [[10.0, 47.4], [34.0, 47.4], [34.0, 48.0], [10.0, 48.0]],
-      "color": "#E6DCC8",
-      "haze": 0.72,
-      "feather_deg": 0.45
+      "name": "Silverrun River",
+      "pts": [
+        [
+          13.2,
+          46.2
+        ],
+        [
+          15.0,
+          44.0
+        ],
+        [
+          16.5,
+          41.8
+        ],
+        [
+          17.4,
+          39.2
+        ],
+        [
+          18.0,
+          36.8
+        ]
+      ]
+    },
+    {
+      "name": "Amberflow",
+      "pts": [
+        [
+          29.8,
+          45.2
+        ],
+        [
+          26.8,
+          43.2
+        ],
+        [
+          24.2,
+          41.0
+        ],
+        [
+          21.5,
+          39.6
+        ],
+        [
+          17.4,
+          39.2
+        ]
+      ]
+    }
+  ],
+  "roads": [
+    {
+      "a": "10,9",
+      "b": "13,9",
+      "days": 6,
+      "hexes": [
+        "10,9",
+        "11,9",
+        "12,9",
+        "13,9"
+      ]
     }
   ],
   "sites": {
-    "high_keep":  {"name": "High Keep",  "lon": 16.6, "lat": 41.7, "kind": "capital"},
-    "mere_watch": {"name": "Mere Watch", "lon": 24.1, "lat": 40.5, "kind": "fort"},
-    "amber_port": {"name": "Amber Port", "lon": 28.2, "lat": 39.4, "kind": "city"}
-  },
-  "labels": {
-    "range":  [{"name": "Frostspine Range", "lon": 22.5, "lat": 45.6}],
-    "basin":  [{"name": "Cinder Basin",     "lon": 26.2, "lat": 40.2}],
-    "river":  [{"name": "Silverrun",        "lon": 16.0, "lat": 42.9}],
-    "region": [{"name": "Sunreach",         "lon": 14.8, "lat": 40.8}]
-  },
-  "roads": [
-    {"a": "10,9", "b": "13,9", "days": 6, "hexes": ["10,9", "11,9", "12,9", "13,9"]}
-  ]
+    "amber_port": {
+      "kind": "city",
+      "lat": 39.4,
+      "lon": 28.2,
+      "name": "Amber Port"
+    },
+    "high_keep": {
+      "kind": "capital",
+      "lat": 41.7,
+      "lon": 16.6,
+      "name": "High Keep"
+    },
+    "mere_watch": {
+      "kind": "fort",
+      "lat": 40.5,
+      "lon": 24.1,
+      "name": "Mere Watch"
+    }
+  }
 }

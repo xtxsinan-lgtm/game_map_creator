@@ -2,34 +2,69 @@
   "_doc": "Low-frequency regional hue & lake grading spec for `gmc_map.py stitch grade` (Phase B / M / J pattern). Preserves 100% of high-frequency brushwork.",
   "fixes": [
     {
-      "name": "de_orange_desert_basin",
-      "kind": "hue",
-      "box": [2200, 1800, 6200, 3600],
+      "box": [
+        2200,
+        1800,
+        6200,
+        3600
+      ],
       "feather": 240,
-      "hue": [24, 42],
-      "sat": [0.28, 0.55],
       "flat_only": true,
-      "target_rgb": [205, 182, 140],
-      "lum_keep": 0.45,
-      "strength": 0.85
-    },
-    {
-      "name": "cool_neon_steppe_drift",
+      "hue": [
+        24,
+        42
+      ],
       "kind": "hue",
-      "box": [2800, 400, 5600, 1500],
-      "feather": 180,
-      "hue": [75, 130],
-      "sat": [0.32, 0.65],
-      "flat_only": false,
-      "strength": 0.70
+      "lum_keep": 0.45,
+      "name": "de_orange_desert_basin",
+      "sat": [
+        0.28,
+        0.55
+      ],
+      "strength": 0.85,
+      "target_rgb": [
+        205,
+        182,
+        140
+      ]
     },
     {
-      "name": "unify_alpine_lake_mineral_blue",
-      "kind": "lake",
-      "box": [1800, 900, 3400, 1900],
+      "box": [
+        2800,
+        400,
+        5600,
+        1500
+      ],
+      "feather": 180,
+      "flat_only": false,
+      "hue": [
+        75,
+        130
+      ],
+      "kind": "hue",
+      "name": "cool_neon_steppe_drift",
+      "sat": [
+        0.32,
+        0.65
+      ],
+      "strength": 0.7
+    },
+    {
+      "box": [
+        1800,
+        900,
+        3400,
+        1900
+      ],
       "feather": 120,
-      "target_rgb": [116, 156, 180],
-      "strength": 0.80
+      "kind": "lake",
+      "name": "unify_alpine_lake_mineral_blue",
+      "strength": 0.8,
+      "target_rgb": [
+        116,
+        156,
+        180
+      ]
     }
   ]
 }
