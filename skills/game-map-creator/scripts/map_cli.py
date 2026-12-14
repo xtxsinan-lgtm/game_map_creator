@@ -10,6 +10,7 @@ Commands:
   lod      Constant-screen-brush-width Mid/Far monochrome ink x bilateral wash LOD
   city     In-place settled city repaint (wall-foot color lock), surgical era-fix, blend audit
   layer    61-pt lattice imp-sites, hue-gated pasture tufts, magenta prop kits, forest extract, basin wash
+  carto    Province ID picking maps, Pole-of-Inaccessibility labels, tile edge guttering & CVD palette audit
   verify   Read-only CI gate (pyramid tiles, FFT cross-level alignment, roads, probes)
   preview  Launch a local no-cache HTTP server for interactive map pyramid inspection
 """
@@ -30,6 +31,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import bold_brush_lod  # noqa: E402
+import carto_tools  # noqa: E402
 import city_patch  # noqa: E402
 import dem_tools  # noqa: E402
 import dem_warp  # noqa: E402
@@ -82,6 +84,7 @@ def build_parser() -> argparse.ArgumentParser:
     bold_brush_lod.build_parser(sub)
     city_patch.build_parser(sub)
     dynamic_layers.build_parser(sub)
+    carto_tools.build_parser(sub)
     verify_map.build_parser(sub)
 
     pv = sub.add_parser("preview", help="Serve interactive z0-z3 offline map pyramid inspector")

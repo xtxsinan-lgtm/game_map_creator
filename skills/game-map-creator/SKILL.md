@@ -139,8 +139,13 @@ python3 scripts/map_cli.py layer check-probes --pyramid assets/pyramid --probes 
 python3 scripts/map_cli.py verify --pyramid assets/pyramid --hex-map data/hex_map.json --cities assets/cities --forest assets/forest --imp-sites data/imp_sites.json --pasture-sites data/pasture_sites.json --probes data/basin_probes.json --check-border
 # Launch zero-cache local preview server with templates/preview_viewer.html:
 python3 scripts/map_cli.py preview --root . --pyramid assets/pyramid --hex-map data/hex_map.json --cities assets/cities --port 8780
+
+# Strategy-map cartographic extras (Paradox Province ID picking map, Pole-of-Inaccessibility labels,
+# GPU tile edge guttering against sub-pixel seams, & Viénot/Brettel colorblind palette check):
+python3 scripts/map_cli.py carto cvd-check --palette data/faction_palette.json --min-dist 28
+python3 scripts/map_cli.py carto gutter --src assets/pyramid/z2/0_0.webp --out work/gutter/0_0.png --gutter 2
 ```
-Always inspect `z0`, `z1`, `z2`, and `z3` cross-fades in [`templates/preview_viewer.html`](templates/preview_viewer.html) before shipping (remember to mute audio if inspecting inside a full game page).
+Always inspect `z0`, `z1`, `z2`, and `z3` cross-fades in [`templates/preview_viewer.html`](templates/preview_viewer.html) before shipping (remember to mute audio if inspecting inside a full game page), and log AI map-generation provenance for Steam 2026 player-facing disclosure compliance.
 
 ---
 
