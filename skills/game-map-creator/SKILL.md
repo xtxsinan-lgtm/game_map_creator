@@ -5,7 +5,11 @@ description: Builds production 2D hand-painted strategic game world maps (z0-z3 
 
 # Game Map Creator — 2D Painted Strategic World Map Runbook
 
-Complete, genre-agnostic, **AI-backend-agnostic** workflow distilled from 23 production phases (`A→W` + Tasks `18/19/19b`) across ~197 commits. Uses only **4 core Python packages** (`numpy`, `pillow`, `scipy`, `opencv-python`) — zero `tifffile`, `GDAL`, `skia-python`, `shapely`, or `scikit-image` required (`scikit-image` TV-L1 and `pyshp` remain optional drop-in enhancers).
+> **Pipeline Repo**: `game_map_creator`
+> - **Sync-before-use**: Sync from upstream `game_map_creator` (or install via `install.py --symlink`) before running map production or updating Canvas 2D map runtime modules in any downstream game repo.
+> - **Upstream-only iteration**: All generic pipeline upgrades, CLI/QA fixes, Canvas 2D runtime rendering/visibility helpers, and cartographic tools MUST land in `game_map_creator` first — never fork ad-hoc copies in downstream game repos.
+
+Complete, genre-agnostic, **AI-backend-agnostic** workflow distilled from 23 production phases (`A→W` + Tasks `18/19/19b` + runtime visibility/readability passes `D-463/D-465/D-469`) across ~200+ commits. Uses only **4 core Python packages** (`numpy`, `pillow`, `scipy`, `opencv-python`) — zero `tifffile`, `GDAL`, `skia-python`, `shapely`, or `scikit-image` required (`scikit-image` TV-L1 and `pyshp` remain optional drop-in enhancers).
 
 > **Scope note:** This skill builds the **2D world map** plus animated map layers (drifting cloud fog, zoom/scroll ink-wash morph, banner anchors, one-shot camp pack/unpack transition player). For AI-video **character/unit sprite sheets** and dual-keyframe camp morph video generation, use sibling `game-sprite-animation-creator`; for **interior city panorama screens**, use sibling `game-city-landscape-creator`.
 
@@ -156,7 +160,7 @@ Always inspect `z0`, `z1`, `z2`, and `z3` cross-fades in [`templates/preview_vie
   - [`missing_tools_audit.md`](references/missing_tools_audit.md) — Cross-machine forensic audit of absent packages/datasets/scripts & how every gap was resolved.
   - [`prompt_cookbook.md`](references/prompt_cookbook.md) — Genre-parameterized copy-paste AI prompts for every stage + 5-genre Style Swap Table.
   - [`runtime_integration.md`](references/runtime_integration.md) — L0–L5 Canvas 2D draw order, projection/zoom math, canonical JSON schemas, CI recipes.
-- **Executable Toolchain (`./scripts/`)**: `map_cli.py`, `_img.py`, `dem_tools.py`, `geo_guide.py`, `tile_stitch.py`, `dem_warp.py`, `z3_refine.py`, `bold_brush_lod.py`, `city_patch.py`, `dynamic_layers.py`, `verify_map.py`.
-- **Zero-Dep Canvas 2D ES Runtime (`./runtime/`)**: `painted_map_pyramid.js`, `roads_renderer.js`, `site_layout.js`, `territory_borders.js`, `scroll_paper_view.js`, `cloud_fog_deck.js`, `camp_transition.js`.
+- **Executable Toolchain (`./scripts/`)**: `map_cli.py`, `_img.py`, `dem_tools.py`, `geo_guide.py`, `tile_stitch.py`, `dem_warp.py`, `z3_refine.py`, `bold_brush_lod.py`, `city_patch.py`, `dynamic_layers.py`, `carto_tools.py`, `verify_map.py`.
+- **Zero-Dep Canvas 2D ES Runtime (`./runtime/`)**: `painted_map_pyramid.js` (w/ async `img.decode()` & frame-yielding decode), `roads_renderer.js`, `site_layout.js`, `territory_borders.js`, `scroll_paper_view.js`, `cloud_fog_deck.js` (w/ D-469 smooth feathered 4-tier fog washes), `map_label_scale.js` (S0–S3 zoom scaling, min-legibility culling, far-scroll frame strip, unit zoom/paper fade), `camp_transition.js`.
 - **Interactive Inspector (`./templates/`)**: `preview_viewer.html` (supports `?cand_z0=...` side-by-side candidate check, hex/city/tile overlays).
 - **Starter Configs (`./examples/`)**: `project_fantasy_minimal.json`, `xiyu_silk_road_config.json`, `city_spec_example.json`, `grade_fixes_example.json`, `basin_wash_example.json`.

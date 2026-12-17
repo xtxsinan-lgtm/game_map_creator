@@ -8,6 +8,10 @@ import {
   DEFAULT_LEVEL_FADE,
   smoothstep,
   pickPyramidLevel,
+  yieldMacrotask,
+  createFrameYieldingDecoder,
+  bindAsyncImageDecode,
+  PaintedMapPyramid,
 } from '../skills/game-map-creator/runtime/painted_map_pyramid.js';
 import {
   smoothContractVec,
@@ -34,7 +38,31 @@ import {
   mapInkWashTone,
   computeAutoPaperBlend,
 } from '../skills/game-map-creator/runtime/scroll_paper_view.js';
-import { sampleCloudBank } from '../skills/game-map-creator/runtime/cloud_fog_deck.js';
+import {
+  sampleCloudBank,
+  DEFAULT_FOG_TIER_SPEC,
+  fogElevationScale,
+  computeTierRenderAlpha,
+  computeTierWashSample,
+} from '../skills/game-map-creator/runtime/cloud_fog_deck.js';
+import {
+  CITY_PLAQUE_FAR_ZOOM,
+  SCROLL_FRAMELESS_PAPER,
+  REGION_LABEL_BASE_PX,
+  CITY_PLAQUE_MINOR_NAME_PX,
+  REGION_TO_PLAQUE_RATIO,
+  MAP_LABEL_TIERS,
+  cityPlaqueScale,
+  regionLabelScale,
+  mapLabelScale,
+  mapLabelVisible,
+  screenConstCanvasScale,
+  isFramelessScrollPaper,
+  plaqueAnchorBottomY,
+  unitZoomScale,
+  unitPaperFade,
+  shouldRenderOverworldUnit,
+} from '../skills/game-map-creator/runtime/map_label_scale.js';
 import { MapTransitionTracker } from '../skills/game-map-creator/runtime/camp_transition.js';
 
 let passed = 0;
@@ -43,6 +71,11 @@ function assert(cond, msg) {
 }
 function test(name, fn) {
   fn();
+  passed += 1;
+  print(`[PASS] ${name}`);
+}
+async function testAsync(name, fn) {
+  await fn();
   passed += 1;
   print(`[PASS] ${name}`);
 }
@@ -228,6 +261,156 @@ test('camp_transition: MapTransitionTracker one-shot lifecycle', () => {
   tr.observe('c1', 'packed', 3.0, mapper);
   tr.reset();
   assert(tr.sample('c1', 3.1) === null, 'reset must clear active transitions');
+});
+
+test('cloud_fog_deck: D-469 smooth feathered 4-tier washes & raised peak floor', () => {
+  // Peak floor raised from 0.45 -> 0.85 so unexplored peaks never bleed through as explored
+  assert(Math.abs(fogElevationScale(0) - DEFAULT_FOG_TIER_SPEC.elevFloor) < 1e-9, 'elevMask=0 must hit floor 0.85');
+  assert(Math.abs(fogElevationScale(1) - 1.0) < 1e-9, 'elevMask=1 must be 1.0');
+
+  const pal = { lit: [244, 238, 224], mid: [226, 217, 198], fogRgb: [232, 224, 206] };
+  // Pure tier interiors (explored vE=1): T0=(0,0,0), T1=(1,0,0), T2=(1,1,0), T3=(1,1,1)
+  const sT0 = computeTierWashSample([0, 0, 0], [0, 0, 0], 1, pal);
+  const sT1 = computeTierWashSample([1, 0, 0], [1, 0, 0], 1, pal);
+  const sT2 = computeTierWashSample([1, 1, 0], [1, 1, 0], 1, pal);
+  const sT3 = computeTierWashSample([1, 1, 1], [1, 1, 1], 1, pal);
+  const sL0 = computeTierWashSample([0, 0, 0], [0, 0, 0], 0, pal);
+
+  // Strict monotonic separation across T0 > T1 > T2 > T3 == 0 (zero noise variance!)
+  assert(sT0.inkAlpha > sT1.inkAlpha && sT1.inkAlpha > sT2.inkAlpha && sT2.inkAlpha > 0 && sT3.inkAlpha === 0,
+    `inkAlpha must strictly descend T0>T1>T2>T3==0: ${[sT0.inkAlpha, sT1.inkAlpha, sT2.inkAlpha, sT3.inkAlpha]}`);
+  assert(sT0.veilAlpha > sT1.veilAlpha && sT1.veilAlpha > sT2.veilAlpha && sT2.veilAlpha > 0 && sT3.veilAlpha === 0,
+    `veilAlpha must strictly descend T0>T1>T2>T3==0: ${[sT0.veilAlpha, sT1.veilAlpha, sT2.veilAlpha, sT3.veilAlpha]}`);
+  // Territory re-lay is active inside explored T0, zero inside unexplored L0 and T1+
+  assert(sT0.terrRelayAlpha > 0.99, `expected territory re-lay ~1 in explored T0, got ${sT0.terrRelayAlpha}`);
+  assert(sL0.terrRelayAlpha === 0, `territory must NOT float over unexplored L0, got ${sL0.terrRelayAlpha}`);
+  assert(sT1.terrRelayAlpha === 0 && sT3.terrRelayAlpha === 0, 'territory re-lay only needed in desaturated T0');
+  // Coast deck fade: 1.0 in unexplored L0, 0.0 inside explored coast, smooth in transition
+  const sCoast = computeTierWashSample([0, 0, 0], [0, 0, 0], 0.24, pal);
+  assert(sL0.coastDeckFade === 1 && sT0.coastDeckFade === 0 && sCoast.coastDeckFade > 0 && sCoast.coastDeckFade < 1,
+    `coastDeckFade transition invalid: L0=${sL0.coastDeckFade}, mid=${sCoast.coastDeckFade}, T0=${sT0.coastDeckFade}`);
+  // Paper blend and fog-off attenuation
+  assert(computeTierRenderAlpha({ paperBlend: 0, showFogVeil: true }) === 1, 'default full alpha');
+  assert(Math.abs(computeTierRenderAlpha({ paperBlend: 0, showFogVeil: false }) - 0.36) < 1e-9, 'fog-off retains 0.36 tier cues');
+  assert(computeTierRenderAlpha({ paperBlend: 0.96, showFogVeil: true }) === 0, 'skip tier render at >=0.95 paperBlend');
+});
+
+test('map_label_scale: S0-S3 unified zoom scaling, culling, frame strip & unit fade', () => {
+  assert(MAP_LABEL_TIERS.S0.min === 1 && MAP_LABEL_TIERS.S2.max === 1 && MAP_LABEL_TIERS.S2.minPx === 9 && MAP_LABEL_TIERS.S3.minPx === 8,
+    'tier table constants');
+
+  // S0 is strictly constant 1.0 at all zooms
+  for (const z of [0.2, 0.5, 1.0, 2.5]) {
+    assert(mapLabelScale(z, 'S0') === 1, `S0 must stay 1 at zoom ${z}`);
+    // S1 region watermark stays strictly 0.88x minor settlement rendered size at every zoom
+    const regPx = REGION_LABEL_BASE_PX * regionLabelScale(z);
+    const minorPx = CITY_PLAQUE_MINOR_NAME_PX * cityPlaqueScale(z);
+    assert(Math.abs(regPx - minorPx * REGION_TO_PLAQUE_RATIO) < 1e-6,
+      `region/plaque ratio drifted at zoom ${z}: ${regPx} vs ${minorPx * REGION_TO_PLAQUE_RATIO}`);
+    // S2 secondary pills never exceed 1.0
+    assert(mapLabelScale(z, 'S2') <= 1.0 + 1e-9, `S2 must cap <=1.0 at zoom ${z}`);
+  }
+  assert(cityPlaqueScale(0.25) >= 0.61 && cityPlaqueScale(2.5) <= 1.22, 'S1 clamp bounds');
+
+  // Min-legibility culling: S2 hides < 9 CSS px, S3 hides < 8 CSS px
+  assert(mapLabelVisible(12, 1.0, 'S2') === true, 'S2 12px visible at zoom 1.0');
+  assert(mapLabelVisible(11, 0.35, 'S2') === false, 'S2 11px must cull when scaled < 9px');
+  assert(mapLabelVisible(10, 0.9, 'S3') === true, 'S3 10px visible at zoom 0.9');
+  assert(mapLabelVisible(10, 0.5, 'S3') === false, 'S3 10px must cull at zoom 0.5 (< 8px)');
+  assert(mapLabelVisible(6, 0.2, 'S0') === true, 'S0 never culls');
+
+  // Screen-constant canvas scale cancels zoom + DPR cleanly
+  const mockCtx = { getTransform: () => ({ a: 3, b: 0 }), canvas: { width: 2000, clientWidth: 1000 } };
+  assert(Math.abs(screenConstCanvasScale(mockCtx, 1.0) - (2 / 3)) < 1e-9, 'screenConstCanvasScale DPR/zoom cancellation');
+
+  // Far-scroll frame stripping threshold (>= 0.85 only)
+  assert(!isFramelessScrollPaper(0.0) && !isFramelessScrollPaper(0.75) && !isFramelessScrollPaper(0.849),
+    'mid/transition scroll must keep frames');
+  assert(isFramelessScrollPaper(SCROLL_FRAMELESS_PAPER) && isFramelessScrollPaper(1.0),
+    'near-monochrome scroll (>=0.85) strips frames');
+
+  // Settlement plaque hex-hug anchor: near dips into hex; far sits above hexTopY
+  const nearY = plaqueAnchorBottomY(100, 150, 1.0, { hasPips: false });
+  const farY = plaqueAnchorBottomY(100, 150, CITY_PLAQUE_FAR_ZOOM - 0.1, { hasPips: false });
+  assert(nearY > 100 && nearY < 150, `near plaque should dip inside hex: ${nearY}`);
+  assert(farY < 100, `far plaque should sit above hexTopY: ${farY}`);
+
+  // Overworld unit zoom boost & far paper-scroll fade
+  assert(unitZoomScale(1.0) === 1.0 && unitZoomScale(0.9) === 1.0, 'near unit zoom stays 1.0x');
+  assert(Math.abs(unitZoomScale(0.4) - 1.35) < 1e-9 && Math.abs(unitZoomScale(0.25) - 1.35) < 1e-9, 'mid unit zoom boosts to 1.35x');
+  const midU = unitZoomScale(0.65);
+  assert(midU > 1.0 && midU < 1.35, `smooth mid unit scale expected, got ${midU}`);
+  assert(unitPaperFade(0.1) === 1.0 && unitPaperFade(0.8) === 0.0, 'unitPaperFade endpoints');
+  assert(shouldRenderOverworldUnit(0.15) === true && shouldRenderOverworldUnit(0.75) === false, 'unit render skip gate');
+});
+
+await testAsync('painted_map_pyramid: async img.decode(), reject fallback, eviction guard & frame-yielding decode', async () => {
+  // 1. Direct bindAsyncImageDecode: pending -> resolve, reject fallback, evicted-src guard
+  const notified = [];
+  const decodeQueue = [];
+  const makeMockImg = () => {
+    const img = { src: '', decoding: '', naturalWidth: 1024, naturalHeight: 1024, onload: null, onerror: null };
+    img.decode = () => new Promise((res, rej) => { decodeQueue.push({ img, res, rej }); });
+    return img;
+  };
+  const pyr = new PaintedMapPyramid({
+    pyramidUrl: 'assets/pyramid',
+    pyramid: { tile: 1024, levels: [{ z: 0, width: 3072, height: 1024, cols: 3, rows: 1 }] },
+    imageFactory: makeMockImg,
+    onTileLoad: (z) => notified.push(z),
+  });
+  const noopCtx = { globalAlpha: 1, drawImage() {}, save() {}, restore() {} };
+  const view = { x0: 0, y0: 0, x1: 3072, y1: 1024 };
+  pyr.draw(noopCtx, view, 0.25, 1);
+  assert(pyr.lastMissPending === true, 'initial draw must flag lastMissPending=true while tiles load');
+  const recOk = pyr._tiles.get('0/0_0');
+  const recRej = pyr._tiles.get('0/1_0');
+  const recEvict = pyr._tiles.get('0/2_0');
+  for (const r of [recOk, recRej, recEvict]) r.img.onload();
+  assert(!recOk.ok && !recRej.ok && !recEvict.ok && notified.length === 0,
+    'onload must wait for img.decode() before marking ok');
+
+  // Evict 2_0 before its decode resolves
+  pyr.evictTile('0/2_0');
+  assert(recEvict.img.src === '', 'evictTile must clear img.src');
+  decodeQueue[0].res();
+  decodeQueue[1].rej(new Error('decode unsupported'));
+  decodeQueue[2].res();
+  await Promise.resolve();
+  await Promise.resolve();
+  assert(recOk.ok && recRej.ok && !recEvict.ok && notified.length === 2,
+    `decode resolve/reject/evict race guard failed: ok=${recOk.ok}, rej=${recRej.ok}, evict=${recEvict.ok}, n=${notified.length}`);
+
+  // 2. Frame-yielding decoder paces bursts to maxPerFrame=2 and skips evicted items
+  const frames = [];
+  const decoder = createFrameYieldingDecoder({ maxPerFrame: 2, scheduleFrame: (fn) => frames.push(fn) });
+  let decodedCount = 0;
+  const items = [0, 1, 2, 3].map((i) => {
+    const img = {
+      src: `tile_${i}.webp`,
+      decode: () => { decodedCount += 1; return Promise.resolve(); },
+    };
+    const entry = { img, ok: false, fail: false };
+    bindAsyncImageDecode(img, entry, null, null, { decoder });
+    return { img, entry };
+  });
+  for (const it of items) it.img.onload();
+  // Evict item 1 before first frame pump
+  items[1].img.src = '';
+  assert(frames.length === 1 && decodedCount === 0, 'jobs must wait for first frame tick');
+  frames.shift()(); // pumps items 0 and 2 (skips evicted 1 without wasting slot)
+  await Promise.resolve();
+  assert(decodedCount === 2 && items[0].entry.ok && !items[1].entry.ok && items[2].entry.ok && !items[3].entry.ok,
+    `frame 1 should decode exactly 2 live tiles (0 & 2), got decodedCount=${decodedCount}`);
+  assert(frames.length === 1, 'remaining tile 3 must schedule next frame');
+  frames.shift()();
+  await Promise.resolve();
+  assert(decodedCount === 3 && items[3].entry.ok && decoder.pending() === 0, 'frame 2 finishes tile 3');
+
+  // 3. yieldMacrotask resolves cleanly with injected scheduler
+  let yielded = false;
+  await yieldMacrotask((fn) => { yielded = true; fn(); });
+  assert(yielded === true, 'yieldMacrotask must invoke scheduler');
 });
 
 print(`\nALL ${passed} JS RUNTIME TESTS PASSED.`);

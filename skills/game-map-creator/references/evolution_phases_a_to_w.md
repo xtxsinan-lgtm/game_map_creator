@@ -75,6 +75,8 @@ flowchart TD
 | `D-225` / `D-231` / `D-233` | Constant-screen-brush monochrome ink × bilateral wash LOD (`z1`/`z0`) | [`bold_brush_lod.py`](../scripts/bold_brush_lod.py) |
 | `D-267` | DEM-contour regional basin wash propagated across `z0–z3` | [`dynamic_layers.py`](../scripts/dynamic_layers.py) (`basin-wash`) |
 | `D-269` | Promote tiny `1–2` hex isolated mountain clusters (`passable` hills) | [`tile_stitch.py`](../scripts/tile_stitch.py) (`hex-grid`) |
+| `D-463` | Overworld token readability (mid-zoom 1.0→1.35× boost, far-scroll fade, offline contrast + silhouette local desaturation, S0–S3 label scaling & `paperBlend >= 0.85` frame strip) + async `img.decode()` | [`map_label_scale.js`](../runtime/map_label_scale.js), [`painted_map_pyramid.js`](../runtime/painted_map_pyramid.js), [`runtime_integration.md`](runtime_integration.md) |
+| `D-465` / `D-469` | Smooth feathered 4-tier fog-of-war washes (`CloudFogTierWashes`: noise-free nested blurred hex masks, gated `color` desaturation, `fogRgb`-harmonized veil/lip, T0 territory re-lay, `0.85` peak floor & folded coast fade) replacing noisy scalar mist | [`cloud_fog_deck.js`](../runtime/cloud_fog_deck.js), [`runtime_integration.md`](runtime_integration.md) |
 
 ### Pitfalls Prevented (`PFT-xxx`)
 | ID | Failure Mode | Guardrail Built Into `game-map-creator` |
@@ -87,6 +89,9 @@ flowchart TD
 | `PFT-059` | Double-warping margin strips on re-running DEM warp or basin wash | Untouched `backup/` read + fail-closed idempotent marker in `pyramid.json` |
 | `PFT-066` | Later LOD rebuild silently wipes out regional basin green wash on `z0`/`z1` | Auto-generated farthest-point inside/outside pixel probes (`layer check-probes`) |
 | `PFT-068` | Era anachronisms (e.g. Buddhist stupas in 119 BCE, upturned Ming eaves) | Anti-anachronism checklist in `prompt_cookbook.md` + `city surgical-fix` RGB-only repair |
+| `PFT-155` | City plaque flow box pushes plaque onto northern neighbor hex & steals clicks; inverted zoom scaling swells secondary badges | Hex-hug `plaqueAnchorBottomY` (`dipFrac=0.22`) + unified `MAP_LABEL_TIERS` (`S0–S3`) & `mapLabelVisible` culling in [`map_label_scale.js`](../runtime/map_label_scale.js) |
+| `D-469` | Noisy scalar mist variance exceeds narrow 1-hex tier separation; `L0` yellow vs `T0` white seam; low peak floor (`0.45`) leaks unexplored snow peaks | Noise-free nested blurred hex masks, `fogTint=0.55` hue harmonization, `elevFloor=0.85`, & folded `exploredFade` coast mask in [`cloud_fog_deck.js`](../runtime/cloud_fog_deck.js) |
+| `1a698691` | Synchronous WebP decode on first `drawImage` after `img.onload` stalls pan/zoom frames; evicted tile fires stale load callback | `bindAsyncImageDecode` (`img.decode()` + reject fallback + evicted-`src` guard) & `createFrameYieldingDecoder` in [`painted_map_pyramid.js`](../runtime/painted_map_pyramid.js) |
 
 *(Map-token animation pitfalls `PFT-020 / 050 / 055 / 057` are handled by sibling `game_sprite_animation_creator`.)*
 

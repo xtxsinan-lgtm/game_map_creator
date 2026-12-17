@@ -114,19 +114,22 @@ game_map_creator/
 │   │   ├── dynamic_layers.py                  # 61-pt imp probes, pasture tufts, #FF00FF props, forests, basin wash
 │   │   └── verify_map.py                      # Read-only CI gate (tiles, FFT align, borders, roads, probes)
 │   ├── runtime/                               # Zero-dependency Canvas 2D ES modules
-│   │   ├── painted_map_pyramid.js             # Multi-level WebP pyramid, sparse whitelist, grain fade
+│   │   ├── painted_map_pyramid.js             # Multi-level WebP pyramid, sparse whitelist, async img.decode() + frame-yielding decode
 │   │   ├── roads_renderer.js                  # Traffic-weighted roads w/ safe-disc capsule contraction
 │   │   ├── site_layout.js                     # Offline 61-pt lattice decoder & stable-prefix pasture tufts
 │   │   ├── territory_borders.js               # Odd-q outer contour extractor w/ signed-area winding guard
 │   │   ├── scroll_paper_view.js               # Single analytic Logistic ink-wash overview blend
-│   │   ├── cloud_fog_deck.js                  # Animated 2.5:1 anisotropic drifting cloud fog deck
+│   │   ├── cloud_fog_deck.js                  # Animated 2.5:1 drifting cloud deck + D-469 smooth feathered 4-tier fog washes
+│   │   ├── map_label_scale.js                 # Unified S0-S3 label zoom scaling, min-legibility culling, far-scroll strip & unit fade
 │   │   └── camp_transition.js                 # One-shot camp pack/unpack sprite-strip player
 │   ├── templates/preview_viewer.html          # Standalone pan/zoom z0-z3 & candidate inspector
 │   ├── examples/                              # Fantasy & Xiyu starter configs, city/grade/basin specs
 │   └── references/                            # Phases A->W history, missing-tools audit, prompt cookbook, runtime docs
 └── tests/
     ├── test_pipeline.py                       # End-to-end synthetic Python unittest suite
-    └── test_runtime.js                        # Headless ES module test suite (JSC / Node)
+    ├── test_carto_tools.py                    # Province ID map, Pole-of-Inaccessibility, gutter & CVD tests
+    ├── test_runtime.js                        # Headless ES module test suite (JSC / Node)
+    └── test_runtime_js.py                     # Pytest wrapper executing test_runtime.js & skill contract checks
 ```
 
 ## Sibling Creator Toolkits
